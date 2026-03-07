@@ -51,8 +51,7 @@ h1 {
 }
 
 .header-actions button {
-.header-actions button,
-.download-link {
+.header-actions button {
   padding: 12px 18px;
   border: 0;
   border-radius: 999px;
@@ -60,30 +59,46 @@ h1 {
   color: #fffdf8;
   font: inherit;
   font-weight: 700;
-  text-decoration: none;
   cursor: pointer;
 }
 
-.header-actions button:disabled,
-.download-link[aria-disabled="true"] {
+.header-actions button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  pointer-events: none;
 }
 
 main {
   padding: 20px;
 }
 
-.pdf-frame {
+.pages {
+  display: grid;
+  gap: 28px;
+}
+
+.sheet {
   width: min(100%, 1100px);
-  min-height: calc(100vh - 180px);
-  display: block;
-  margin: 20px auto 0;
+  margin: 0 auto;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.35);
   border: 1px solid rgba(133, 103, 73, 0.28);
   border-radius: 24px;
-  background: #ffffff;
   box-shadow: 0 14px 40px rgba(68, 48, 24, 0.12);
+}
+
+.sheet figcaption {
+  margin: 0 0 10px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border: 1px solid var(--frame);
 }
 
 @media (max-width: 720px) {
@@ -116,11 +131,27 @@ main {
     padding: 0;
   }
 
-  .pdf-frame {
-    width: 100%;
-    min-height: auto;
+  .pages {
+    gap: 0;
+  }
+
+  .sheet {
+    width: auto;
+    margin: 0;
+    padding: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
+    background: transparent;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .sheet figcaption {
+    display: none;
+  }
+
+  .sheet img {
+    border: 0;
   }
 }

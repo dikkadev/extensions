@@ -9,20 +9,20 @@
   <body>
     <header class="app-header">
       <div>
-        <p class="eyebrow">Browser print layout</p>
+        <p class="eyebrow">Print-layout images</p>
         <h1 id="pageTitle">Waiting for print layout...</h1>
-        <p id="pageMeta" class="page-meta">The extension is generating the page the same way Chrome would for Print / Save as PDF.</p>
+        <p id="pageMeta" class="page-meta">The extension is generating the page the same way Chrome would for Print / Save as PDF, then rasterizing each printed page to an image.</p>
       </div>
       <div class="header-actions">
-        <a id="downloadLink" class="download-link" href="#" download="print-layout.pdf" aria-disabled="true">Download PDF</a>
+        <button id="printButton" type="button" disabled>Print Images</button>
       </div>
     </header>
 
     <main>
       <p id="progress" class="progress">Connecting...</p>
-      <iframe id="pdfFrame" class="pdf-frame" title="Print layout preview"></iframe>
+      <div id="pages" class="pages"></div>
     </main>
 
-    <script src="print.js"></script>
+    <script type="module" src="print.js"></script>
   </body>
 </html>

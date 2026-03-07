@@ -21,7 +21,7 @@ chrome.runtime.onMessage.addListener((message) => {
 
 startButton.addEventListener("click", async () => {
   startButton.disabled = true;
-  setStatus("Opening print view...");
+  setStatus("Generating print-layout images...");
 
   try {
     const response = await chrome.runtime.sendMessage({
@@ -36,7 +36,7 @@ startButton.addEventListener("click", async () => {
       throw new Error(response?.error || "Capture failed.");
     }
 
-    setStatus("Print layout opened.");
+    setStatus("Image view opened.");
     startButton.disabled = false;
   } catch (error) {
     setStatus(error.message || "Capture failed.");
