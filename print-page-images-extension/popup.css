@@ -1,84 +1,219 @@
 :root {
+  color-scheme: dark;
+  --bg: #101113;
+  --surface: #17181b;
+  --surface-2: #1f2125;
+  --surface-3: #26292e;
+  --text: #f3f4f6;
+  --muted: #a1a1aa;
+  --border: #31343a;
+  --accent: #8f7558;
+  --accent-strong: #7b634a;
+  --focus: rgba(143, 117, 88, 0.24);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+:root[data-theme="light"] {
   color-scheme: light;
-  font-family: Georgia, "Times New Roman", serif;
+  --bg: #eeefea;
+  --surface: #f9f8f3;
+  --surface-2: #ffffff;
+  --surface-3: #f0eee8;
+  --text: #18181b;
+  --muted: #5b5f66;
+  --border: #d5d7dc;
+  --accent: #8a7155;
+  --accent-strong: #765e45;
+  --focus: rgba(138, 113, 85, 0.18);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  min-width: 320px;
-  background: linear-gradient(180deg, #f5efe3 0%, #efe4d3 100%);
-  color: #2b2118;
+  min-width: 360px;
+  background: var(--bg);
+  color: var(--text);
 }
 
 .popup-shell {
-  padding: 18px;
+  padding: 14px;
+}
+
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-weight: 700;
 }
 
 h1 {
-  margin: 0 0 10px;
-  font-size: 22px;
+  font-size: 18px;
+  line-height: 1.15;
 }
 
-.lede {
-  margin: 0 0 16px;
-  line-height: 1.4;
-  font-size: 14px;
+h2 {
+  font-size: 12px;
+  line-height: 1;
 }
 
-.field {
-  display: block;
-  margin-bottom: 14px;
-}
-
-.checkbox-row {
-  display: flex;
-  gap: 10px;
-  align-items: start;
-  margin-bottom: 14px;
+.lede,
+.status {
+  margin: 6px 0 0;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.4;
 }
 
-.checkbox-row input {
-  margin-top: 2px;
+.action-panel,
+.settings-panel {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.action-panel {
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.settings-panel {
+  padding: 12px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-head.compact {
+  margin-bottom: 8px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.field-grid + .checkbox-row,
+.field-grid + .custom-fields,
+.checkbox-row + .custom-fields {
+  margin-top: 12px;
+}
+
+.custom-fields .field-grid + .field-grid {
+  margin-top: 12px;
+}
+
+.narrow-grid {
+  grid-template-columns: minmax(0, 120px);
+}
+
+.field {
+  display: block;
 }
 
 .field span {
   display: block;
   margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  padding: 0;
   font-size: 13px;
-  font-weight: 700;
+  line-height: 1.2;
+}
+
+.checkbox-row input {
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  accent-color: var(--accent);
+}
+
+.checkbox-row span {
+  margin: 0;
+  color: var(--text);
 }
 
 select,
+input,
 button {
   width: 100%;
-  border-radius: 10px;
-  border: 1px solid #8c735d;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   font: inherit;
 }
 
-select {
-  padding: 10px 12px;
-  background: #fffaf2;
+select,
+input {
+  height: 40px;
+  padding: 0 11px;
+  background: var(--surface-2);
+  color: var(--text);
 }
 
-button {
-  padding: 12px 14px;
-  background: #2f5f4a;
-  color: #fffaf2;
-  font-weight: 700;
+input[type="number"] {
+  appearance: textfield;
+}
+
+.primary-button,
+.theme-toggle {
   cursor: pointer;
+}
+
+.primary-button {
+  height: 44px;
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.theme-toggle {
+  width: auto;
+  min-width: 64px;
+  height: 34px;
+  padding: 0 12px;
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.custom-fields {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 button:disabled {
   cursor: wait;
   opacity: 0.7;
-}
-
-.status {
-  min-height: 38px;
-  margin: 12px 0 0;
-  font-size: 13px;
-  line-height: 1.4;
 }

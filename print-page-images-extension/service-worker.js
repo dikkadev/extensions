@@ -57,7 +57,8 @@ async function runPrintJob(settings = {}) {
     title: tab.title || "Print Layout",
     url: tab.url,
     capturedAt: new Date().toISOString(),
-    paperPreset: settings.paperPreset || "letter"
+    paperPreset: settings.paperPreset || "letter",
+    orientation: settings.orientation || "auto"
   };
 
   try {
@@ -73,7 +74,11 @@ async function runPrintJob(settings = {}) {
 
 async function generatePrintPdf(tabId, settings = {}) {
   const debuggee = { tabId };
-  const paper = getPaperSettings(settings.paperPreset);
+  const paper = getPaperSettings(settings);
+  const orientation = settings.orientation || "auto";
+  const useCssPageSize = orientation === "auto";
+  const width = orientation === "landscape" ? paper.height : paper.width;
+  const height = orientation === "landscape" ? paper.width : paper.height;
 
   try {
     await chrome.debugger.attach(debuggee, "1.3");
@@ -82,13 +87,14 @@ async function generatePrintPdf(tabId, settings = {}) {
     });
     const result = await chrome.debugger.sendCommand(debuggee, "Page.printToPDF", {
       printBackground: settings.printBackground !== false,
-      preferCSSPageSize: true,
+      preferCSSPageSize: useCssPageSize,
+      landscape: orientation === "landscape",
       marginTop: 0.4,
       marginBottom: 0.4,
       marginLeft: 0.4,
       marginRight: 0.4,
-      paperWidth: paper.width,
-      paperHeight: paper.height
+      paperWidth: width,
+      paperHeight: height
     });
 
     return result.data;
@@ -109,12 +115,38 @@ async function generatePrintPdf(tabId, settings = {}) {
   }
 }
 
-function getPaperSettings(paperPreset) {
-  if (paperPreset === "a4") {
+function getPaperSettings(settings = {}) {
+  if (settings.paperPreset === "custom") {
+    const inMillimeters = settings.paperUnit !== "in";
+    return {
+      width: clampPaperSize(toInches(settings.paperWidth, inMillimeters), 8.27),
+      height: clampPaperSize(toInches(settings.paperHeight, inMillimeters), 11.69)
+    };
+  }
+
+  if (settings.paperPreset === "a4") {
     return { width: 8.27, height: 11.69 };
   }
 
   return { width: 8.5, height: 11 };
+}
+
+function clampPaperSize(value, fallback) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
+    return fallback;
+  }
+
+  return Math.min(60, Math.max(1, parsed));
+}
+
+function toInches(value, inMillimeters) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
+    return Number.NaN;
+  }
+
+  return inMillimeters ? parsed / 25.4 : parsed;
 }
 
 function openPrintView(token) {

@@ -8,24 +8,77 @@
   </head>
   <body>
     <main class="popup-shell">
-      <h1>Print Page Images</h1>
-      <p class="lede">Generate the browser's real print layout, then turn each printed page into an image.</p>
+      <header class="app-header">
+        <div>
+          <h1>Print Page Images</h1>
+          <p class="lede">Generate print-layout PNGs from the current tab.</p>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">Light</button>
+      </header>
 
-      <label class="field">
-        <span>Paper size</span>
-        <select id="paperPreset">
-          <option value="letter" selected>Letter</option>
-          <option value="a4">A4</option>
-        </select>
-      </label>
+      <section class="action-panel">
+        <button id="startButton" class="primary-button" type="button">Generate Images</button>
+        <p id="status" class="status">Ready.</p>
+      </section>
 
-      <label class="checkbox-row">
-        <input id="printBackground" type="checkbox" checked>
-        <span>Include background colors and images</span>
-      </label>
+      <section class="settings-panel">
+        <div class="section-head">
+          <h2>Output</h2>
+        </div>
 
-      <button id="startButton" type="button">Open Print Layout</button>
-      <p id="status" class="status">Ready.</p>
+        <div class="field-grid">
+          <label class="field">
+            <span>Paper</span>
+            <select id="paperPreset">
+              <option value="letter">Letter</option>
+              <option value="a4" selected>A4</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Orientation</span>
+            <select id="orientation">
+              <option value="auto">Auto</option>
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="printBackground" type="checkbox" checked>
+          <span>Include backgrounds</span>
+        </label>
+
+        <div id="customPaperFields" class="custom-fields" hidden>
+          <div class="section-head compact">
+            <h2>Custom Size</h2>
+          </div>
+
+          <div class="field-grid narrow-grid">
+            <label class="field field-unit">
+              <span>Units</span>
+              <select id="paperUnit">
+                <option value="mm" selected>mm</option>
+                <option value="in">in</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span id="paperWidthLabel">Width (mm)</span>
+              <input id="paperWidth" type="number" min="1" max="2000" step="1" value="210">
+            </label>
+
+            <label class="field">
+              <span id="paperHeightLabel">Height (mm)</span>
+              <input id="paperHeight" type="number" min="1" max="2000" step="1" value="297">
+            </label>
+          </div>
+        </div>
+      </section>
     </main>
 
     <script src="popup.js"></script>

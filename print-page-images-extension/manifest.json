@@ -2,10 +2,11 @@
   "manifest_version": 3,
   "name": "Print Page Images",
   "version": "0.1.0",
-  "description": "Generate a page's real browser print layout and open it as a PDF preview.",
+  "description": "Generate a page's real print layout and export each printed page as an image.",
   "permissions": [
     "activeTab",
-    "debugger"
+    "debugger",
+    "storage"
   ],
   "host_permissions": [
     "<all_urls>",

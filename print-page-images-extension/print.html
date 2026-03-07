@@ -5,22 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Print Page Images</title>
     <link rel="stylesheet" href="print.css">
+    <script src="vendor/jszip.min.js"></script>
   </head>
   <body>
     <header class="app-header">
-      <div>
-        <p class="eyebrow">Print-layout images</p>
+      <div class="title-block">
         <h1 id="pageTitle">Waiting for print layout...</h1>
         <p id="pageMeta" class="page-meta">The extension is generating the page the same way Chrome would for Print / Save as PDF, then rasterizing each printed page to an image.</p>
       </div>
-      <div class="header-actions">
-        <button id="printButton" type="button" disabled>Print Images</button>
+      <div class="header-controls">
+        <div class="toggle-group" role="group" aria-label="View mode">
+          <button id="actualSizeButton" class="toggle-button" type="button" aria-pressed="true">Actual size</button>
+          <button id="gridButton" class="toggle-button" type="button" aria-pressed="false">Grid</button>
+        </div>
+        <div class="toggle-group" role="group" aria-label="Theme">
+          <button id="themeToggle" class="toggle-button" type="button">Dark mode</button>
+        </div>
       </div>
     </header>
 
+    <section class="toolbar">
+      <div class="selection-actions">
+        <button id="selectAllButton" class="toolbar-button" type="button" disabled>Select all</button>
+        <button id="clearSelectionButton" class="toolbar-button" type="button" disabled>Clear</button>
+        <span id="selectionSummary" class="selection-summary">0 selected</span>
+      </div>
+      <div class="download-actions">
+        <button id="downloadSelectedButton" class="toolbar-button primary" type="button" disabled>Download selected</button>
+        <button id="downloadZipButton" class="toolbar-button" type="button" disabled>Download ZIP</button>
+      </div>
+    </section>
+
     <main>
       <p id="progress" class="progress">Connecting...</p>
-      <div id="pages" class="pages"></div>
+      <div id="pages" class="pages" data-layout="actual"></div>
     </main>
 
     <script type="module" src="print.js"></script>
