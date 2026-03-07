@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Print Page Images</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="popup-shell">
+      <h1>Print Page Images</h1>
+      <p class="lede">Capture the current tab as page-sized screenshots and open a printable image view.</p>
+
+      <label class="field">
+        <span>Capture delay</span>
+        <select id="delayMs">
+          <option value="200">Fast</option>
+          <option value="350" selected>Balanced</option>
+          <option value="550">Careful</option>
+        </select>
+      </label>
+
+      <button id="startButton" type="button">Capture Current Page</button>
+      <p id="status" class="status">Ready.</p>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

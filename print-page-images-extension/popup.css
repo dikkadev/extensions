@@ -1,0 +1,71 @@
+:root {
+  color-scheme: light;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: linear-gradient(180deg, #f5efe3 0%, #efe4d3 100%);
+  color: #2b2118;
+}
+
+.popup-shell {
+  padding: 18px;
+}
+
+h1 {
+  margin: 0 0 10px;
+  font-size: 22px;
+}
+
+.lede {
+  margin: 0 0 16px;
+  line-height: 1.4;
+  font-size: 14px;
+}
+
+.field {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.field span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+select,
+button {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #8c735d;
+  font: inherit;
+}
+
+select {
+  padding: 10px 12px;
+  background: #fffaf2;
+}
+
+button {
+  padding: 12px 14px;
+  background: #2f5f4a;
+  color: #fffaf2;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.status {
+  min-height: 38px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}

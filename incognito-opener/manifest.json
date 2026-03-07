@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Spawn-Incognito-From-Site",
+  "version": "1.0",
+  "permissions": ["windows", "tabs", "storage", "scripting"],
+  "incognito": "spanning",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [{
+    "matches": ["https://rss.dikka.dev/*"],
+    "js": ["content.js"]
+  }]
+}

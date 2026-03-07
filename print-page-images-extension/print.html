@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Print Page Images</title>
+    <link rel="stylesheet" href="print.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Captured page print view</p>
+        <h1 id="pageTitle">Waiting for capture...</h1>
+        <p id="pageMeta" class="page-meta">The extension is preparing screenshots.</p>
+      </div>
+      <div class="header-actions">
+        <button id="printButton" type="button" disabled>Print</button>
+      </div>
+    </header>
+
+    <main>
+      <p id="progress" class="progress">Connecting...</p>
+      <div id="pages" class="pages"></div>
+    </main>
+
+    <script src="print.js"></script>
+  </body>
+</html>

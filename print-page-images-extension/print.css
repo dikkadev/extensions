@@ -1,0 +1,149 @@
+:root {
+  color-scheme: light;
+  --paper: #fffdf8;
+  --ink: #21180f;
+  --accent: #245749;
+  --frame: #d5c6b3;
+  --stage: linear-gradient(180deg, #f3eadc 0%, #efe5d8 100%);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: end;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--frame);
+  background: rgba(255, 252, 246, 0.95);
+  backdrop-filter: blur(12px);
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.page-meta,
+.progress {
+  margin: 8px 0 0;
+  line-height: 1.4;
+}
+
+.header-actions button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fffdf8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.header-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+main {
+  padding: 20px;
+}
+
+.pages {
+  display: grid;
+  gap: 28px;
+}
+
+.sheet {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(133, 103, 73, 0.28);
+  border-radius: 24px;
+  box-shadow: 0 14px 40px rgba(68, 48, 24, 0.12);
+}
+
+.sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--paper);
+  border: 1px solid var(--frame);
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  main {
+    padding: 14px;
+  }
+
+  .sheet {
+    padding: 12px;
+    border-radius: 18px;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .app-header,
+  .progress {
+    display: none;
+  }
+
+  main {
+    padding: 0;
+  }
+
+  .pages {
+    gap: 0;
+  }
+
+  .sheet {
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+    background: transparent;
+  }
+
+  .sheet img {
+    border: 0;
+  }
+}

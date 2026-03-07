@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Auto Change to English",
+  "version": "1.0",
+  "description": "Automatically clicks 'Change to English' on Google search results.",
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.google.com/search*",
+        "*://*.google.de/search*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
+

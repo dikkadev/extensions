@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Auto AI Incognito",
+  "version": "1.0.0",
+  "description": "Auto-enable incognito/temporary chat mode on AI platforms (ChatGPT, Claude)",
+  "permissions": ["scripting", "activeTab", "storage"],
+  "host_permissions": ["https://chatgpt.com/*", "https://claude.ai/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "toggle-incognito": {
+      "suggested_key": {
+        "default": "Alt+T"
+      },
+      "description": "Toggle Incognito/Temporary Chat"
+    }
+  }
+}
