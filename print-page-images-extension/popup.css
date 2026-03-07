@@ -30,6 +30,19 @@ h1 {
   margin-bottom: 14px;
 }
 
+.checkbox-row {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.checkbox-row input {
+  margin-top: 2px;
+}
+
 .field span {
   display: block;
   margin-bottom: 6px;

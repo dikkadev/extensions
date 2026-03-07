@@ -47,90 +47,74 @@ async function runPrintJob(settings = {}) {
     throw new Error("No active tab found.");
   }
 
-  if (!/^https?:/i.test(tab.url || "")) {
-    throw new Error("Open a regular web page before capturing.");
+  if (!/^(https?:|file:)/i.test(tab.url || "")) {
+    throw new Error("Open an http, https, or file page before capturing.");
   }
 
-  const delayMs = Math.max(100, Number(settings.delayMs) || 350);
   const token = crypto.randomUUID();
-  let printPort;
+  const printPort = await openPrintView(token);
+  const meta = {
+    title: tab.title || "Print Layout",
+    url: tab.url,
+    capturedAt: new Date().toISOString(),
+    paperPreset: settings.paperPreset || "letter"
+  };
 
   try {
-    broadcastProgress("Opening print view...");
-    printPort = await openPrintView(token);
-    await ensureContentScript(tab.id);
-
-    const prepareResponse = await chrome.tabs.sendMessage(tab.id, { type: "capture:prepare" });
-    const metrics = prepareResponse?.metrics;
-    if (!metrics) {
-      throw new Error("Could not prepare the page for capture.");
-    }
-
-    const positions = buildScrollPositions(metrics.totalHeight, metrics.viewportHeight);
-    printPort.postMessage({
-      type: "init",
-      total: positions.length,
-      meta: {
-        title: metrics.title,
-        url: metrics.url,
-        capturedAt: new Date().toISOString()
-      }
-    });
-
-    for (let index = 0; index < positions.length; index += 1) {
-      const y = positions[index];
-      await chrome.tabs.sendMessage(tab.id, { type: "capture:scroll", y });
-      await sleep(delayMs);
-
-      const imageDataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: "png" });
-      printPort.postMessage({
-        type: "page",
-        index,
-        total: positions.length,
-        imageDataUrl
-      });
-
-      broadcastProgress(`Captured page ${index + 1} of ${positions.length}...`);
-    }
-
+    broadcastProgress("Generating print layout...");
+    const pdfData = await generatePrintPdf(tab.id, settings);
+    printPort.postMessage({ type: "pdf", pdfData, meta });
     printPort.postMessage({ type: "complete" });
-    broadcastProgress("Capture complete.", true);
+    broadcastProgress("Print layout ready.", true);
   } finally {
-    if (tab.id) {
-      try {
-        await chrome.tabs.sendMessage(tab.id, { type: "capture:restore" });
-      } catch {
-        // Ignore restore failures when the page changes during capture.
-      }
+    // No-op. The debugger command only emulates print output for PDF generation.
+  }
+}
+
+async function generatePrintPdf(tabId, settings = {}) {
+  const debuggee = { tabId };
+  const paper = getPaperSettings(settings.paperPreset);
+
+  try {
+    await chrome.debugger.attach(debuggee, "1.3");
+    await chrome.debugger.sendCommand(debuggee, "Emulation.setEmulatedMedia", {
+      media: "print"
+    });
+    const result = await chrome.debugger.sendCommand(debuggee, "Page.printToPDF", {
+      printBackground: settings.printBackground !== false,
+      preferCSSPageSize: true,
+      marginTop: 0.4,
+      marginBottom: 0.4,
+      marginLeft: 0.4,
+      marginRight: 0.4,
+      paperWidth: paper.width,
+      paperHeight: paper.height
+    });
+
+    return result.data;
+  } finally {
+    try {
+      await chrome.debugger.sendCommand(debuggee, "Emulation.setEmulatedMedia", {
+        media: "screen"
+      });
+    } catch {
+      // Ignore cleanup failures.
+    }
+
+    try {
+      await chrome.debugger.detach(debuggee);
+    } catch {
+      // Ignore detach failures.
     }
   }
 }
 
-async function ensureContentScript(tabId) {
-  try {
-    await chrome.tabs.sendMessage(tabId, { type: "capture:prepare" });
-    await chrome.tabs.sendMessage(tabId, { type: "capture:restore" });
-  } catch {
-    await chrome.scripting.executeScript({
-      target: { tabId },
-      files: ["content-script.js"]
-    });
-  }
-}
-
-function buildScrollPositions(totalHeight, viewportHeight) {
-  const positions = [];
-  const maxStart = Math.max(0, totalHeight - viewportHeight);
-
-  for (let y = 0; y <= maxStart; y += viewportHeight) {
-    positions.push(y);
+function getPaperSettings(paperPreset) {
+  if (paperPreset === "a4") {
+    return { width: 8.27, height: 11.69 };
   }
 
-  if (positions.length === 0 || positions[positions.length - 1] !== maxStart) {
-    positions.push(maxStart);
-  }
-
-  return [...new Set(positions)];
+  return { width: 8.5, height: 11 };
 }
 
 function openPrintView(token) {
@@ -167,8 +151,4 @@ function broadcastProgress(message, done = false) {
     message,
     done
   }).catch(() => {});
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
 }

@@ -9,18 +9,22 @@
   <body>
     <main class="popup-shell">
       <h1>Print Page Images</h1>
-      <p class="lede">Capture the current tab as page-sized screenshots and open a printable image view.</p>
+      <p class="lede">Generate the browser's print layout for this page and open it as a PDF-based print preview.</p>
 
       <label class="field">
-        <span>Capture delay</span>
-        <select id="delayMs">
-          <option value="200">Fast</option>
-          <option value="350" selected>Balanced</option>
-          <option value="550">Careful</option>
+        <span>Paper size</span>
+        <select id="paperPreset">
+          <option value="letter" selected>Letter</option>
+          <option value="a4">A4</option>
         </select>
       </label>
 
-      <button id="startButton" type="button">Capture Current Page</button>
+      <label class="checkbox-row">
+        <input id="printBackground" type="checkbox" checked>
+        <span>Include background colors and images</span>
+      </label>
+
+      <button id="startButton" type="button">Open Print Layout</button>
       <p id="status" class="status">Ready.</p>
     </main>
 

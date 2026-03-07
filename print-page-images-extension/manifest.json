@@ -2,13 +2,14 @@
   "manifest_version": 3,
   "name": "Print Page Images",
   "version": "0.1.0",
-  "description": "Capture the full page as sequential screenshots and open a print-friendly image view.",
+  "description": "Generate a page's real browser print layout and open it as a PDF preview.",
   "permissions": [
     "activeTab",
-    "scripting"
+    "debugger"
   ],
   "host_permissions": [
-    "<all_urls>"
+    "<all_urls>",
+    "file:///*"
   ],
   "background": {
     "service_worker": "service-worker.js",
@@ -17,16 +18,5 @@
   "action": {
     "default_title": "Print Page Images",
     "default_popup": "popup.html"
-  },
-  "content_scripts": [
-    {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "content-script.js"
-      ],
-      "run_at": "document_idle"
-    }
-  ]
+  }
 }

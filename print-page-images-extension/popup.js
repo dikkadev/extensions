@@ -1,5 +1,6 @@
 const startButton = document.getElementById("startButton");
-const delaySelect = document.getElementById("delayMs");
+const paperPresetSelect = document.getElementById("paperPreset");
+const printBackgroundCheckbox = document.getElementById("printBackground");
 const statusNode = document.getElementById("status");
 
 function setStatus(message) {
@@ -26,7 +27,8 @@ startButton.addEventListener("click", async () => {
     const response = await chrome.runtime.sendMessage({
       type: "start-print-job",
       settings: {
-        delayMs: Number(delaySelect.value)
+        paperPreset: paperPresetSelect.value,
+        printBackground: printBackgroundCheckbox.checked
       }
     });
 
@@ -34,7 +36,7 @@ startButton.addEventListener("click", async () => {
       throw new Error(response?.error || "Capture failed.");
     }
 
-    setStatus("Print view opened. Use the print button there when capture finishes.");
+    setStatus("Print layout opened.");
     startButton.disabled = false;
   } catch (error) {
     setStatus(error.message || "Capture failed.");

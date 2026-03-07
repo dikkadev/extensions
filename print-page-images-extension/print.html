@@ -9,18 +9,18 @@
   <body>
     <header class="app-header">
       <div>
-        <p class="eyebrow">Captured page print view</p>
-        <h1 id="pageTitle">Waiting for capture...</h1>
-        <p id="pageMeta" class="page-meta">The extension is preparing screenshots.</p>
+        <p class="eyebrow">Browser print layout</p>
+        <h1 id="pageTitle">Waiting for print layout...</h1>
+        <p id="pageMeta" class="page-meta">The extension is generating the page the same way Chrome would for Print / Save as PDF.</p>
       </div>
       <div class="header-actions">
-        <button id="printButton" type="button" disabled>Print</button>
+        <a id="downloadLink" class="download-link" href="#" download="print-layout.pdf" aria-disabled="true">Download PDF</a>
       </div>
     </header>
 
     <main>
       <p id="progress" class="progress">Connecting...</p>
-      <div id="pages" class="pages"></div>
+      <iframe id="pdfFrame" class="pdf-frame" title="Print layout preview"></iframe>
     </main>
 
     <script src="print.js"></script>

@@ -1,13 +1,13 @@
 # Print Page Images
 
-A Chrome extension that captures the current page as sequential screenshots and opens a print-friendly extension page where each screenshot becomes a printable image page.
+A Chrome extension that uses Chrome's own print engine to generate the page's real print layout and opens that result as a PDF preview.
 
 ## What it does
 
-- Captures the full height of the active tab by scrolling and taking screenshots.
-- Hides most fixed and sticky elements during capture to reduce repeated headers.
-- Opens a dedicated print view and streams each captured image into it.
-- Lets you print the result with the browser's normal print flow.
+- Uses the browser's actual print rendering instead of viewport screenshots.
+- Applies print media rules, pagination, and page sizing like Print / Save as PDF.
+- Opens the generated result in an extension preview tab.
+- Lets you download the PDF directly.
 
 ## Load it in Chrome
 
@@ -20,13 +20,13 @@ A Chrome extension that captures the current page as sequential screenshots and 
 
 1. Open the page you want to print.
 2. Click the extension action.
-3. Pick a capture delay if the page is heavy or lazy-loads while scrolling.
-4. Click **Capture Current Page**.
-5. Wait for the print view tab to finish receiving images.
-6. Click **Print** in the print view.
+3. Pick a paper size and whether to include backgrounds.
+4. Click **Open Print Layout**.
+5. Wait for the preview tab to open the generated PDF.
+6. Print from the PDF viewer or download it.
 
 ## Notes
 
-- This works best on normal `http` and `https` pages.
-- Very long pages can produce a lot of image data and may be slow.
-- Some sites with aggressive lazy-loading, video overlays, or anti-capture behavior may still need a slower delay.
+- This works on `http`, `https`, and `file` pages.
+- For local files, Chrome also requires enabling **Allow access to file URLs** on the extension details page.
+- Some sites may still differ slightly from system print dialogs because Chrome extension access is using the browser's DevTools print pipeline.

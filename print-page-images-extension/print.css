@@ -51,6 +51,8 @@ h1 {
 }
 
 .header-actions button {
+.header-actions button,
+.download-link {
   padding: 12px 18px;
   border: 0;
   border-radius: 999px;
@@ -58,39 +60,30 @@ h1 {
   color: #fffdf8;
   font: inherit;
   font-weight: 700;
+  text-decoration: none;
   cursor: pointer;
 }
 
-.header-actions button:disabled {
+.header-actions button:disabled,
+.download-link[aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
+  pointer-events: none;
 }
 
 main {
   padding: 20px;
 }
 
-.pages {
-  display: grid;
-  gap: 28px;
-}
-
-.sheet {
-  width: min(100%, 980px);
-  margin: 0 auto;
-  padding: 18px;
-  background: rgba(255, 255, 255, 0.35);
+.pdf-frame {
+  width: min(100%, 1100px);
+  min-height: calc(100vh - 180px);
+  display: block;
+  margin: 20px auto 0;
   border: 1px solid rgba(133, 103, 73, 0.28);
   border-radius: 24px;
+  background: #ffffff;
   box-shadow: 0 14px 40px rgba(68, 48, 24, 0.12);
-}
-
-.sheet img {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: var(--paper);
-  border: 1px solid var(--frame);
 }
 
 @media (max-width: 720px) {
@@ -114,10 +107,6 @@ main {
 }
 
 @media print {
-  body {
-    background: #ffffff;
-  }
-
   .app-header,
   .progress {
     display: none;
@@ -127,23 +116,11 @@ main {
     padding: 0;
   }
 
-  .pages {
-    gap: 0;
-  }
-
-  .sheet {
-    width: auto;
-    margin: 0;
-    padding: 0;
+  .pdf-frame {
+    width: 100%;
+    min-height: auto;
     border: 0;
     border-radius: 0;
     box-shadow: none;
-    break-after: page;
-    page-break-after: always;
-    background: transparent;
-  }
-
-  .sheet img {
-    border: 0;
   }
 }

@@ -1,42 +1,47 @@
 const pageTitle = document.getElementById("pageTitle");
 const pageMeta = document.getElementById("pageMeta");
 const progress = document.getElementById("progress");
-const pages = document.getElementById("pages");
-const printButton = document.getElementById("printButton");
+const pdfFrame = document.getElementById("pdfFrame");
+const downloadLink = document.getElementById("downloadLink");
 
 const token = location.hash.slice(1);
 const port = chrome.runtime.connect({ name: "print-view" });
 
-printButton.addEventListener("click", () => {
-  window.print();
-});
-
 port.onMessage.addListener((message) => {
-  if (message?.type === "init") {
+  if (message?.type === "pdf") {
     pageTitle.textContent = message.meta?.title || "Captured page";
-    pageMeta.textContent = `${message.meta?.url || ""} - ${new Date(message.meta?.capturedAt || Date.now()).toLocaleString()}`;
-    progress.textContent = `Starting capture of ${message.total} page image${message.total === 1 ? "" : "s"}...`;
-    return;
-  }
+    pageMeta.textContent = `${message.meta?.url || ""} - ${new Date(message.meta?.capturedAt || Date.now()).toLocaleString()} - ${String(message.meta?.paperPreset || "letter").toUpperCase()}`;
+    progress.textContent = "Print layout ready.";
 
-  if (message?.type === "page") {
-    const sheet = document.createElement("section");
-    sheet.className = "sheet";
-
-    const image = document.createElement("img");
-    image.src = message.imageDataUrl;
-    image.alt = `Captured page ${message.index + 1}`;
-
-    sheet.appendChild(image);
-    pages.appendChild(sheet);
-    progress.textContent = `Received page ${message.index + 1} of ${message.total}.`;
+    const pdfUrl = toPdfObjectUrl(message.pdfData);
+    pdfFrame.src = pdfUrl;
+    downloadLink.href = pdfUrl;
+    downloadLink.setAttribute("aria-disabled", "false");
+    downloadLink.download = `${slugify(message.meta?.title || "print-layout")}.pdf`;
     return;
   }
 
   if (message?.type === "complete") {
-    progress.textContent = "Capture complete. Review the pages and print when ready.";
-    printButton.disabled = false;
+    progress.textContent = "Review or download the generated print-layout PDF.";
   }
 });
 
 port.postMessage({ type: "ready", token });
+
+function toPdfObjectUrl(base64Data) {
+  const binary = atob(base64Data);
+  const bytes = new Uint8Array(binary.length);
+
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+
+  return URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+}
+
+function slugify(value) {
+  return String(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "print-layout";
+}
