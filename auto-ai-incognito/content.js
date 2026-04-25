@@ -6,9 +6,12 @@ const SITE_CONFIG = {
     name: 'ChatGPT',
     selectors: [
       '#conversation-header-actions > div > span > button',
+      'button[aria-label*="temporary chat" i]',
+      '[role="button"][aria-label*="temporary chat" i]',
       'button[aria-label="Turn on temporary chat"]',
       'button[aria-label="Turn off temporary chat"]', // Already enabled
     ],
+    textNeedles: ['temporary chat'],
   },
   claude: {
     hostPattern: /claude\.ai$/,
@@ -17,7 +20,13 @@ const SITE_CONFIG = {
     selectors: [
       '#main-content > div > div > div > button',
       'button[aria-label*="incognito" i]',
+      'button[title*="incognito" i]',
+      '[role="button"][aria-label*="incognito" i]',
+      '[role="button"][title*="incognito" i]',
+      'button[aria-label*="private" i]',
+      'button[title*="private" i]',
     ],
+    textNeedles: ['incognito', 'private'],
   },
 };
 
@@ -25,6 +34,8 @@ const DEFAULTS = {
   autoEnableChatGPT: false,
   autoEnableClaude: false,
 };
+
+let lastShortcutToggleAt = 0;
 
 function log(...args) {
   console.log('[auto-ai-incognito]', ...args);
@@ -40,31 +51,80 @@ function getCurrentSite() {
   return null;
 }
 
-function findIncognitoButton(selectors) {
-  for (const selector of selectors) {
-    try {
-      const btn = document.querySelector(selector);
-      if (btn) return btn;
-    } catch (e) {
-      // Invalid selector (e.g., :has() not supported), skip
+function isClickableElement(el) {
+  if (!el) return false;
+  const rect = el.getBoundingClientRect();
+  const style = window.getComputedStyle(el);
+  return rect.width > 0 && rect.height > 0 && style.visibility !== 'hidden' && style.display !== 'none';
+}
+
+function findByText(textNeedles) {
+  const candidates = document.querySelectorAll('button, [role="button"]');
+  for (const candidate of candidates) {
+    if (!isClickableElement(candidate)) continue;
+
+    const haystack = [
+      candidate.getAttribute('aria-label'),
+      candidate.getAttribute('title'),
+      candidate.textContent,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    if (textNeedles.some((needle) => haystack.includes(needle))) {
+      return candidate;
     }
   }
   return null;
 }
 
-function clickIncognitoOnce(selectors) {
-  const btn = findIncognitoButton(selectors);
+function findIncognitoButton(config) {
+  const { selectors, textNeedles } = config;
+
+  for (const selector of selectors) {
+    try {
+      const btn = document.querySelector(selector);
+      if (isClickableElement(btn)) return btn;
+    } catch (e) {
+      // Invalid selector (e.g., :has() not supported), skip
+    }
+  }
+
+  return findByText(textNeedles);
+}
+
+function clickIncognitoOnce(config, options = {}) {
+  const btn = findIncognitoButton(config);
   if (!btn) return false;
 
   // Don't click if already in incognito mode (check aria-pressed or similar)
   const ariaLabel = btn.getAttribute('aria-label') || '';
-  if (ariaLabel.toLowerCase().includes('turn off') || ariaLabel.toLowerCase().includes('disable')) {
+  if (!options.force && (ariaLabel.toLowerCase().includes('turn off') || ariaLabel.toLowerCase().includes('disable'))) {
     log('already in incognito mode, skipping click');
     return true; // Return true to stop trying
   }
 
   btn.click();
   return true;
+}
+
+function toggleIncognitoFromShortcut() {
+  const site = getCurrentSite();
+  if (!site) return { ok: false, reason: 'unsupported-site' };
+
+  const now = Date.now();
+  if (now - lastShortcutToggleAt < 700) {
+    return { ok: true, siteId: site.siteId, deduped: true };
+  }
+
+  lastShortcutToggleAt = now;
+
+  if (!clickIncognitoOnce(site.config, { force: true })) {
+    return { ok: false, reason: 'button-not-found' };
+  }
+
+  return { ok: true, siteId: site.siteId };
 }
 
 async function maybeAutoEnableIncognito() {
@@ -86,7 +146,7 @@ async function maybeAutoEnableIncognito() {
   log(`auto-enable: enabled for ${config.name}`);
 
   // If the button exists already, click immediately.
-  if (clickIncognitoOnce(config.selectors)) {
+  if (clickIncognitoOnce(config)) {
     log('auto-enable: clicked (immediate)');
     return;
   }
@@ -103,7 +163,7 @@ async function maybeAutoEnableIncognito() {
   await ready;
 
   // Try again after initial render.
-  if (clickIncognitoOnce(config.selectors)) {
+  if (clickIncognitoOnce(config)) {
     log('auto-enable: clicked (after DOMContentLoaded)');
     return;
   }
@@ -112,7 +172,7 @@ async function maybeAutoEnableIncognito() {
 
   // Register observer only when needed; disconnect immediately after click.
   const observer = new MutationObserver(() => {
-    if (clickIncognitoOnce(config.selectors)) {
+    if (clickIncognitoOnce(config)) {
       log('auto-enable: clicked (observer)');
       observer.disconnect();
     }
@@ -132,6 +192,33 @@ async function maybeAutoEnableIncognito() {
   }, 30000);
 }
 
-maybeAutoEnableIncognito().catch((err) => {
-  console.warn('[auto-ai-incognito] auto-enable failed', err);
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (message?.type !== 'AUTO_AI_INCOGNITO_TOGGLE') return false;
+
+  sendResponse(toggleIncognitoFromShortcut());
+  return false;
 });
+
+window.addEventListener(
+  'keydown',
+  (event) => {
+    if (event.defaultPrevented || event.repeat) return;
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key.toLowerCase() !== 't') return;
+
+    const result = toggleIncognitoFromShortcut();
+    if (!result.ok) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },
+  true,
+);
+
+if (globalThis.__autoAiIncognitoSkipAutoEnableOnce) {
+  delete globalThis.__autoAiIncognitoSkipAutoEnableOnce;
+} else {
+  maybeAutoEnableIncognito().catch((err) => {
+    console.warn('[auto-ai-incognito] auto-enable failed', err);
+  });
+}

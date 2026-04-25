@@ -1,30 +1,13 @@
-// Site configurations matching content.js
-const SITE_CONFIG = {
-  chatgpt: {
-    urlPattern: 'https://chatgpt.com/',
-    selectors: [
-      '#conversation-header-actions > div > span > button',
-      'button[aria-label="Turn on temporary chat"]',
-      'button[aria-label="Turn off temporary chat"]',
-    ],
-  },
-  claude: {
-    urlPattern: 'https://claude.ai/',
-    selectors: [
-      '#main-content > div > div > div > button',
-      'button[aria-label*="incognito" i]',
-    ],
-  },
-};
+const SUPPORTED_URLS = ['https://chatgpt.com/', 'https://claude.ai/'];
 
 function getSiteConfig(url) {
   if (!url) return null;
-  for (const [siteId, config] of Object.entries(SITE_CONFIG)) {
-    if (url.startsWith(config.urlPattern)) {
-      return { siteId, config };
-    }
-  }
-  return null;
+
+  return SUPPORTED_URLS.some((supportedUrl) => url.startsWith(supportedUrl));
+}
+
+function sendToggleMessage(tabId) {
+  return chrome.tabs.sendMessage(tabId, { type: 'AUTO_AI_INCOGNITO_TOGGLE' });
 }
 
 chrome.commands.onCommand.addListener(async (command) => {
@@ -33,36 +16,21 @@ chrome.commands.onCommand.addListener(async (command) => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) return;
 
-  const site = getSiteConfig(tab.url);
-  if (!site) return;
+  if (tab.url && !getSiteConfig(tab.url)) return;
 
-  const { selectors } = site.config;
-
-  await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    func: (selectorList) => {
-      function findButton() {
-        for (const selector of selectorList) {
-          try {
-            const btn = document.querySelector(selector);
-            if (btn) return btn;
-          } catch (e) {
-            // Invalid selector, skip
-          }
-        }
-        return null;
-      }
-
-      const btn = findButton();
-
-      if (!btn) {
-        console.warn('[auto-ai-incognito] Incognito button not found');
-        console.warn('[auto-ai-incognito] Tried selectors:', selectorList);
-        return;
-      }
-
-      btn.click();
-    },
-    args: [selectors],
-  });
+  try {
+    await sendToggleMessage(tab.id);
+  } catch (err) {
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: () => {
+        globalThis.__autoAiIncognitoSkipAutoEnableOnce = true;
+      },
+    });
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ['content.js'],
+    });
+    await sendToggleMessage(tab.id);
+  }
 });
