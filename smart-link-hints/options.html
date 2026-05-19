@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Link Hints Options</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+      font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    h1 { line-height: 1.1; }
+    label { display: block; margin: 18px 0; }
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid CanvasText;
+      font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row input { width: auto; }
+    .hint { color: color-mix(in srgb, CanvasText 70%, Canvas 30%); }
+    button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
+      cursor: pointer;
+    }
+    #status { margin-left: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Smart Link Hints</h1>
+  <p>Press <kbd>Alt</kbd>+<kbd>F</kbd> on a normal web page to hint links and controls. Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> to open link targets in a new window.</p>
+
+  <form id="options">
+    <label>
+      Hint alphabet
+      <input id="alphabet" type="text" autocomplete="off" spellcheck="false">
+      <span class="hint">Unique lowercase letters/digits are used in order. Earlier characters get shorter labels.</span>
+    </label>
+
+    <label>
+      Trigger key, used with Alt
+      <input id="hintKey" type="text" maxlength="1" autocomplete="off" spellcheck="false">
+    </label>
+
+    <label class="row">
+      <input id="requireEnter" type="checkbox">
+      Require Enter before activating exact label matches
+    </label>
+
+    <label class="row">
+      <input id="includeAllPage" type="checkbox">
+      Hint the whole page instead of only visible viewport targets
+    </label>
+
+    <button type="submit">Save options</button>
+    <span id="status" role="status"></span>
+  </form>
+
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Smart Link Hints",
+  "version": "0.1.0",
+  "description": "Keyboard link hints with stable labels, fuzzy filtering, and profile-aware window activation.",
+  "permissions": ["storage", "tabs", "windows"],
+  "incognito": "spanning",
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "commands": {
+    "enter-hint-mode": {
+      "suggested_key": {
+        "default": "Alt+F"
+      },
+      "description": "Enter Smart Link Hints mode"
+    },
+    "enter-hint-mode-new-window": {
+      "suggested_key": {
+        "default": "Alt+Shift+F"
+      },
+      "description": "Enter Smart Link Hints mode and open the target in a new window"
+    }
+  }
+}
