@@ -195,9 +195,14 @@
     const rect = bestRect(element);
     if (!rect) return 0;
 
+    const viewportDiagonal = Math.hypot(innerWidth, innerHeight) || 1;
+    const targetCenterX = rect.left + rect.width / 2;
+    const targetCenterY = rect.top + rect.height / 2;
+    const centerDistance = Math.hypot(targetCenterX - innerWidth / 2, targetCenterY - innerHeight / 2);
+    const verticalCenterDistance = Math.abs(targetCenterY - innerHeight / 2);
     const area = Math.min(rect.width * rect.height, 120000) / 120000;
-    const centerDistance = Math.hypot(rect.left + rect.width / 2 - innerWidth / 2, rect.top + rect.height / 2 - innerHeight / 2);
-    const centerBonus = 1 - Math.min(centerDistance / Math.hypot(innerWidth, innerHeight), 1);
+    const centerBonus = 1 - Math.min(centerDistance / viewportDiagonal, 1);
+    const verticalCenterBonus = 1 - Math.min(verticalCenterDistance / (innerHeight / 2 || 1), 1);
     const tag = element.tagName.toLowerCase();
     const role = element.getAttribute("role") || "";
 
@@ -205,10 +210,25 @@
     if (tag === "a" || role === "link") semantic += 1.2;
     if (tag === "button" || role === "button") semantic += 1.1;
     if (["input", "textarea", "select"].includes(tag)) semantic += 0.8;
-    if (element.closest("main, article, nav, header, form")) semantic += 0.5;
-    if (element.closest("footer, aside")) semantic -= 0.4;
+    if (element.matches("[aria-label], [title]")) semantic += 0.2;
 
-    return area + centerBonus + semantic;
+    return (
+      semantic +
+      area * 0.7 +
+      centerBonus * 1.1 +
+      verticalCenterBonus * 0.8 +
+      contextScore(element)
+    );
+  }
+
+  function contextScore(element) {
+    let score = 0;
+    if (element.closest("main, [role='main'], article, [data-testid*='content' i], [class*='content' i], [id*='content' i]")) score += 1.0;
+    if (element.closest("form, [role='search'], [class*='search' i], [id*='search' i]")) score += 0.55;
+    if (element.closest("nav, header, [role='navigation']")) score += 0.2;
+    if (element.closest("footer, aside, [role='complementary'], [class*='sidebar' i], [id*='sidebar' i]")) score -= 0.65;
+    if (element.closest("[class*='ad-' i], [class*='ads' i], [id*='ad-' i], [id*='ads' i], [aria-label*='advert' i]")) score -= 1.0;
+    return score;
   }
 
   function generateLabels(count, alphabet) {
@@ -291,7 +311,7 @@
       const marker = document.createElement("span");
       marker.className = "hint";
       if (!hint.matched) marker.classList.add("dim");
-      if (hint === best) marker.classList.add("best");
+      if (settings.requireEnter && hint === best) marker.classList.add("best");
       marker.style.left = `${Math.max(0, Math.min(hint.rect.left, innerWidth - 24))}px`;
       marker.style.top = `${Math.max(14, Math.min(hint.rect.top, innerHeight - 2))}px`;
       marker.innerHTML = formatLabel(hint.label, mode.query);
