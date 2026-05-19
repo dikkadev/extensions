@@ -58,7 +58,7 @@
   }
 
   function handleKeyDown(event) {
-    if (event.defaultPrevented || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || event.metaKey) return;
 
     if (!mode) {
       if (shouldIgnoreTrigger(event)) return;
@@ -125,16 +125,16 @@
     }
 
     if (event.key === "Enter") {
-      activateBestMatch();
+      activateBestMatch(activationOverride(event));
       return;
     }
 
-    if (event.key.length !== 1 || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key.length !== 1 || event.altKey || event.metaKey) return;
 
     mode.query += event.key.toLowerCase();
     const exact = visibleHints().find((hint) => hint.label === mode.query);
     if (exact && !settings.requireEnter) {
-      activateHint(exact);
+      activateHint(exact, activationOverride(event));
       return;
     }
     renderHints();
@@ -358,13 +358,19 @@
     return true;
   }
 
-  function activateBestMatch() {
-    const [best] = visibleHints();
-    if (best) activateHint(best);
+  function activationOverride(event) {
+    if (event.ctrlKey) return "new-background-tab";
+    if (event.shiftKey) return "new-tab";
+    return null;
   }
 
-  function activateHint(hint) {
-    const action = mode?.action || "current";
+  function activateBestMatch(actionOverride = null) {
+    const [best] = visibleHints();
+    if (best) activateHint(best, actionOverride);
+  }
+
+  function activateHint(hint, actionOverride = null) {
+    const action = mode?.action === "current" && actionOverride ? actionOverride : mode?.action || "current";
     exitHintMode();
 
     if (action !== "current") {

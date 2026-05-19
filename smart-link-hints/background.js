@@ -38,5 +38,18 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === "new-tab" || message.type === "new-background-tab") {
+    chrome.tabs.create({
+      url: message.url,
+      active: message.type === "new-tab",
+      windowId: sender.tab?.windowId,
+      openerTabId: sender.tab?.id
+    }).then(
+      () => sendResponse({ ok: true }),
+      (error) => sendResponse({ ok: false, error: error.message })
+    );
+    return true;
+  }
+
   return false;
 });

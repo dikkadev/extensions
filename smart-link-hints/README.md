@@ -6,7 +6,9 @@ A Manifest V3 Chrome extension for keyboard-driven link and control hinting.
 
 - `Alt+F` enters hint mode for activating targets in the current tab.
 - `Alt+Shift+F` enters hint mode for opening link targets in a new window.
-- New-window activation asks Chrome to match the source tab's incognito state; normal tabs remain normal, incognito tabs open incognito windows.
+- While in normal `Alt+F` hint mode, hold `Shift` on the final label key, or on `Enter`, to open that link in a new active tab in the same window.
+- Hold `Ctrl` on the final label key, or on `Enter`, to open that link in a background tab in the same window.
+- New-tab/new-window activation asks Chrome to match the source tab's profile/incognito context; normal tabs remain normal, incognito tabs stay incognito.
 - `Esc` exits, `Backspace` edits the current label/filter input, and `Enter` activates the best visible match.
 - Hints are drawn in an isolated Shadow DOM overlay with stable labels.
 - Targets are scored so semantic controls in `main`, article, content, form/search, and viewport-center areas tend to get shorter labels; footer/sidebar/ad-like areas are deprioritized.
